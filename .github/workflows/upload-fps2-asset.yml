@@ -1,0 +1,23 @@
+name: upload-fps2-asset
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Attach the 60 fps IPA to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euxo pipefail
+          gh run download 46815018725 --repo "$GITHUB_REPOSITORY" -n NCLR-unsigned-fps3 -D dist
+          ls -l dist
+          gh release upload L10.31-fps.2 dist/NCLR-L10.31-fps3-unsigned.ipa --repo "$GITHUB_REPOSITORY" --clobber
+          gh release view L10.31-fps.2 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name'
